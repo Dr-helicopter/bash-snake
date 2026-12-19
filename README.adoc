@@ -1,0 +1,97 @@
+= Bash Snake
+:toc:
+:toclevels: 2
+
+a snake game written in pure bash.
+
+== Watch the video
+++++
+<div align="center">
+  <a href="https://www.youtube.com/watch?v=zvmNgzMJcnI">
+    <img src="https://img.youtube.com/vi/zvmNgzMJcnI/maxresdefault.jpg" alt="Watch Bash Snake being coded" width="720">
+  </a>
+  <p><b>Coding a Snake game in pure Bash, while my life goes down the drain</b></p>
+  <p>ASMR Coding · No Talking</p>
+</div>
+++++
+== Requirements
+
+* GNU Bash 5.3
+* a terminal emulator with ANSI escape sequence support
+* `stty`
+* a Bash build with the `sleep` loadable builtin available (otherwise the external `sleep` command can be used)
+
+tested on NixOS using foot.
+
+== Running
+
+clone the repository:
+
+[source,bash]
+----
+git clone https://github.com/Dr-helicopter/bash-snake.git
+cd bash-snake
+----
+
+run:
+
+[source,bash]
+----
+chmod +x bash-snake
+./bash-snake
+----
+
+== Controls
+
+[cols="1,3"]
+|===
+|Key |Action
+
+|W
+|Move up
+
+|A
+|Move left
+
+|S
+|Move down
+
+|D
+|Move right
+
+|Q
+|Quit
+|===
+
+== Configuration
+
+change the bindings at the top of the script
+
+[source,bash]
+----
+WIDTH=16
+HEIGHT=16
+
+SLEEP_TIME=0.7
+
+KEY_UP=w
+KEY_DOWN=s
+KEY_LEFT=a
+KEY_RIGHT=d
+----
+
+== Pull requests
+
+found a bug? have an improvement? want to make Bash do something it was never supposed to do?
+
+feel free to open an issue or send a pull request.
+
+== Made with
+
+* NixOS
+* foot (the terminal, not the fetish)
+* Neovim
+* GNU Bash 5.3
+* A keyboard borrowed from a friend
+
+Enjoy.
