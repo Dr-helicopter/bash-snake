@@ -5,8 +5,8 @@
 
 
 # grid
-WIDTH=6
-HEIGHT=6
+WIDTH=16
+HEIGHT=16
 
 score=0
 
@@ -20,7 +20,7 @@ CELL_APPLE=4
 
 
 
-SLEEP_TIME=0.7
+SLEEP_TIME=0.1
 
 
 # player data
@@ -54,16 +54,16 @@ reset_term() {
 
 get_cell() {
 	local x=$1 y=$2
-	echo -n "${world[$((y * HEIGHT + x))]}"
+	echo -n "${world[$((y * WIDTH + x))]}"
 }
 
 set_cell() {
 	local x=$1 y=$2 val=$3
-	world[$((y * HEIGHT + x))]=$val
+	world[y * WIDTH + x]=$val
 }
 
 get_time() {
-	local t="$(($EPOCHSECONDS - start_time))"
+	local t="$((EPOCHSECONDS - start_time))"
 	printf '%2d:%2d' "$((t/60))" "$((t%60))"
 }
 
@@ -88,18 +88,18 @@ setup_world() {
 	done
 
 	# set players head
-	read x y <<< "$START_POSITION"
+	read -r x y <<< "$START_POSITION"
 	set_cell $x $y $CELL_HEAD
 }
 
 
 represent() {
 	case "$1" in
-		$CELL_EMPTY) 	echo -n '  ' ;;
-		$CELL_WALL) 	echo -n '||' ;;
-		$CELL_HEAD) 	echo -n '@@' ;;
-		$CELL_BODY) 	echo -n '##' ;;
-		$CELL_APPLE) 	echo -n '<>' ;;
+		"$CELL_EMPTY") 	echo -n '  ' ;;
+		"$CELL_WALL") 	echo -n '||' ;;
+		"$CELL_HEAD") 	echo -n '@@' ;;
+		"$CELL_BODY") 	echo -n '##' ;;
+		"$CELL_APPLE") 	echo -n '<>' ;;
 	esac
 }
 
@@ -107,15 +107,17 @@ represent() {
 render() {
 	local i j buffer 
 
-	buffer=$(for ((i=0;i<HEIGHT;i++)); do
-		for ((j=0;j<WIDTH;j++)); do
-			represent "${world[$((i*HEIGHT + j))]}"
-		done
+	buffer=$(
+		for ((j=0;j<HEIGHT;j++)); do
+			for ((i=0;i<WIDTH;i++)); do
+				represent "$(get_cell $i $j)"
+			done
 		printf '\n'
-	done)
+		done
+	)
 
 	printf '\e[H%s\n' "$buffer" # move to the home row and draw
-	printf '\n score: %s \n' $score
+	printf '\n score: %s \n' "$score"
 }
 
 
@@ -123,26 +125,26 @@ add_apple() {
 	local i j c=0
 	# find the empty cells
 	for i in "${world[@]}"; do
-		[[ "$i" == $CELL_EMPTY ]] &&
+		[[ "$i" == "$CELL_EMPTY" ]] &&
 			((c++))
 	done
 
-	[[ $c == 0 ]] && {
+	[[ $c == 0 ]] &&
 		win
-	}
+	
 	
 	# chose an empty spot
 	apple_position="$((SRANDOM%c + 1))"
 
 	j=0
 	for ((i=0;i<"${#world[@]}";i++)); do
-		[[ "${world[$i]}" == $CELL_EMPTY ]] &&
+		[[ "${world[$i]}" == "$CELL_EMPTY" ]] &&
 			((j++))
-		[[ $j == $apple_position ]] &&
+		[[ "$j" == "$apple_position" ]] &&
 			break
 	done
 
-	world[$i]=$CELL_APPLE
+	world[i]=$CELL_APPLE
 }
 
 
@@ -164,7 +166,7 @@ game_over() {
 
 move() {
 	local x y got_apple
-	read x y <<< "$head_position"
+	read -r x y <<< "$head_position"
 
 	case "$direction" in
 		l) 
@@ -182,12 +184,12 @@ move() {
 	esac
 	
 	next_cell=$(get_cell $x $y)
-	if [[ $next_cell == $CELL_APPLE ]]; then
+	if [[ "$next_cell" == "$CELL_APPLE" ]]; then
 		got_apple=1 
 		((score++))
-	elif [[ $next_cell == $CELL_WALL ]]; then
+	elif [[ "$next_cell" == "$CELL_WALL" ]]; then
 		game_over
-	elif [[ $next_cell == $CELL_BODY ]]; then
+	elif [[ "$next_cell" == "$CELL_BODY" ]]; then
 		game_over
 	fi
 
@@ -202,7 +204,7 @@ move() {
 
 		tmp="${body[$i]}"
 
-		body[$i]="$previus_position"
+		body[i]="$previus_position"
 		previus_position="$tmp"
 	done
 
@@ -219,19 +221,19 @@ action() {
 	while read -rs -n 1 -t 0.01 _; do :; done # empty the stdin
 
 	case "$1" in
-		$KEY_UP) 
+		"$KEY_UP")
 			[[ $direction != d ]] &&
 				direction=u
 			;;
-		$KEY_DOWN) 
+		"$KEY_DOWN") 
 			[[ $direction != u ]] &&
 				direction=d
 			;;
-		$KEY_LEFT)
+		"$KEY_LEFT")
 			[[ $direction != r ]] &&
 				direction=l
 			;;
-		$KEY_RIGHT)
+		"$KEY_RIGHT")
 			[[ $direction != l ]] &&
 				direction=r
 			;;
@@ -250,12 +252,12 @@ main() {
 	render
 
 	start_time=$EPOCHSECONDS
-	enable sleep
+	enable sleep &> /dev/null
 	while true; do
 		sleep "$SLEEP_TIME" 
 		
 		# read 1 byte with the timeout of 0.1
-		read -rs -n 1 -t 0.1 && action $REPLY
+		read -rs -n 1 -t 0.1 && action "$REPLY"
 		move
 		render
 	done
